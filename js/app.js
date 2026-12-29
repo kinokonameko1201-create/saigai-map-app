@@ -160,7 +160,7 @@
   let sh = 0;
   function setH(h, anim) { sh = h; sheet.classList.toggle('anim', !!anim); root.classList.toggle('shanim', !!anim); root.style.setProperty('--sh', h + 'px'); }
   function snap(i, anim = true) {
-    S.d = i; root.style.setProperty('--nav', $('#tabs').offsetHeight + 'px'); const d = detents(); sheet.dataset.d = i; root.dataset.d = i; setH(d[i], anim);
+    S.d = i; root.style.setProperty('--nav', $('#tabs').offsetHeight + 'px'); const d = detents(); sheet.dataset.d = i; root.dataset.d = i; setH(d[i], anim); root.classList.toggle('full', d[i] >= d[2] - 4); if (i === 0 || i === 3) body.scrollTop = 0;
   }
   const pad = () => ({ top: Math.max(...[...document.querySelectorAll('#bar,#top .filters,#top .notice,#top .legend:not(.v)')].map(e => e.getBoundingClientRect().bottom)) + (S.tab === 'hazard' && !S.sel ? { s: 84, m: 90, l: 118 }[S.size] : 24), ...(innerWidth >= 760 ? { bottom: 40, left: 450, right: 60 } : { bottom: Math.min(sh, innerHeight * .68) + (S.sel ? 20 : S.tab === 'shelter' ? 56 : 24), left: 30, right: 30 }) });
 
@@ -179,6 +179,7 @@
   }
   function move(e) {
     if (!g) return; const p = pt(e), dx = p.clientX - g.x, dy = p.clientY - g.y;
+    if (g.s && !g.hscroll && (!g.inBody || !root.classList.contains('full')) && e.cancelable) e.preventDefault();   // ブラウザの引っ張り更新などに指の動きを取られないようにする
     if (!g.ax) { if (Math.hypot(dx, dy) < 7) return; g.ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; moved = true;
       if (g.s && g.ax === 'y' && g.inBody) { const full = sh >= detents()[2] - 4; if (SKIN === 'microsoft' || (full && !(g.top <= 0 && dy > 0)) || (g.top > 0)) g.ax = 'scroll'; } }
     if (g.ax === 'scroll') { if (!g.touch) body.scrollTop = g.top - dy; return; }
@@ -194,7 +195,10 @@
   }
   function up() {
     if (!g) return; const q = g; g = null;
-    if (q.ax === 'y' && q.s) { const d = detents(), aim = sh - q.v * 180; let b = 0; d.forEach((v, i) => { if (Math.abs(v - aim) < Math.abs(d[b] - aim)) b = i; }); if (b === 3 && S.d && S.d < 3 && sh > (d[0] + d[3]) / 2) b = 0; snap(b); }
+    if (q.ax === 'y' && q.s) { const d = detents(), aim = sh - q.v * 180, go = sh - q.h; let b = 0; d.forEach((v, i) => { if (Math.abs(v - aim) < Math.abs(d[b] - aim)) b = i; }); if (b === 3 && S.d && S.d < 3 && sh > (d[0] + d[3]) / 2) b = 0;
+      // 少し動かしただけでも、その向きの次の高さへ進める
+      if (Math.abs(d[b] - q.h) < 5 && Math.abs(go) > 24) { let n = -1; d.forEach((v, i) => { if ((v - q.h) * go > 0 && Math.abs(v - q.h) > 4 && (n < 0 || Math.abs(v - q.h) < Math.abs(d[n] - q.h))) n = i; }); if (n >= 0) b = n; }
+      snap(b); }
     if (q.ax === 'x' && !q.hscroll) {
       if (q.s) { const c = body.firstElementChild; c.style.transition = ''; if (Math.abs(q.dx) > 60) swipe(q.dx < 0 ? 1 : -1); else { c.style.transform = ''; c.style.opacity = ''; } }
       if (q.m) { q.m.style.transition = q.m.style.transform = ''; if (q.dx < -50) menu(false); }

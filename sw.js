@@ -1,6 +1,7 @@
 // アプリ本体と大崎上島町の地図を端末に保存し、電波がなくても開けるようにする。
-const V = 'v1', APP = 'saigai-app-' + V, LIB = 'saigai-app-lib-' + V, MAP = 'saigai-app-map-' + V, MAX = 500;
-const SHELL = ['./', 'manifest.webmanifest', 'css/base.css', 'css/google.css', 'css/app.css', 'js/geo.js', 'js/data.js', 'js/icons.js', 'js/camera.js', 'js/mapstyle.js', 'js/app.js', 'js/install.js', 'icons/icon-192.png'];
+// 更新するときは V と index.html の ?v= を同じ番号に上げる
+const V = '4', APP = 'saigai-app-v' + V, LIB = 'saigai-app-lib-v1', MAP = 'saigai-app-map-v1', MAX = 500;
+const SHELL = ['./', 'manifest.webmanifest', 'css/base.css?v=' + V, 'css/google.css?v=' + V, 'css/app.css?v=' + V, 'js/geo.js?v=' + V, 'js/data.js?v=' + V, 'js/icons.js?v=' + V, 'js/camera.js?v=' + V, 'js/mapstyle.js?v=' + V, 'js/app.js?v=' + V, 'js/install.js?v=' + V, 'icons/icon-192.png'];
 const LIBS = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 
 self.addEventListener('install', e => e.waitUntil((async () => {
@@ -16,7 +17,8 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 
 const put = async (name, req, res) => { if (res.ok) { const c = await caches.open(name); await c.put(req, res); if (name === MAP) { const k = await c.keys(); for (let i = 0; i < k.length - MAX; i++) await c.delete(k[i]); } } };
 async function fresh(e, name, ms) {           // 新しいものを優先。遅い・圏外なら保存分
-  const net = fetch(e.request).then(r => { e.waitUntil(put(name, e.request, r.clone())); return r; });
+  const own = name === APP;                   // 自分のファイルはブラウザの一時保存を使わず、必ず新しいか確かめる
+  const net = (own ? fetch(e.request.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(e.request)).then(r => { e.waitUntil(put(name, e.request, r.clone())); return r; });
   const old = await caches.match(e.request, { ignoreSearch: e.request.mode === 'navigate' });
   if (!old) return net;
   return Promise.race([net.catch(() => old), new Promise(r => setTimeout(() => r(old), ms))]);

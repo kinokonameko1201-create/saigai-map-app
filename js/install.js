@@ -3,9 +3,12 @@
   const root = document.documentElement, app = document.querySelector('#app');
   const standalone = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  app.append(document.querySelector('#demobar'));
+  // Safariは上端の色を枠全体に広げるので、「デモ」の帯をボタンの上に置く
+  if (ios && /Version\/.*Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|Brave/.test(navigator.userAgent) && !navigator.brave) { root.classList.add('low'); dispatchEvent(new Event('resize')); }
   // iPhoneのホーム画面から開いたとき：上はOSのぼかしが重なるので「デモ」の帯をボタンの上に置く。画面の下が余る場合は端まで広げる
   if (ios && standalone()) {
-    root.classList.add('iosapp'); app.append(document.querySelector('#demobar'));
+    root.classList.add('iosapp', 'low');
     const gap = () => { const d = screen.height - innerHeight; root.classList.toggle('gap', innerHeight > innerWidth && d > 20 && d < 100); root.style.setProperty('--scr', screen.height + 'px'); };
     gap(); addEventListener('resize', gap); dispatchEvent(new Event('resize'));
   }
@@ -27,7 +30,12 @@
   addEventListener('appinstalled', close);
   if (ios && !standalone() && !seen()) { draw(); show(true); }
 
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then(() => setTimeout(keep, 4000)).catch(() => {});
+  // 新しい版が届いたら、開いた直後に限り自動で入れ替える
+  if ('serviceWorker' in navigator && navigator.serviceWorker.controller) {
+    let touched = false; addEventListener('pointerdown', () => touched = true, { once: true, capture: true });
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (!touched && performance.now() < 15000) location.reload(); }, { once: true });
+  }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(() => navigator.serviceWorker.ready).then(() => setTimeout(keep, 4000)).catch(() => {});
   // 大崎上島町の地図を先に保存する
   async function keep() {
     if (!navigator.onLine || !navigator.serviceWorker.controller) return;
