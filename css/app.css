@@ -14,7 +14,7 @@
 #app{position:fixed;inset:0;height:auto}
 /* 幅の狭いスマホで人数の行を折り返す */
 .cap>:first-child{flex-wrap:wrap}.cap .of{white-space:normal}
-#body .page>*,#body>*{max-width:100%;min-width:0}
+#body .page>*,#body>:not(.list){max-width:100%;min-width:0}
 /* 追加の帯：著作権表示と詳細画面に重ねない */
 .installing #attr{bottom:calc(var(--sh) + 76px)}.detail-on #install,[data-d="2"] #install{display:none}
 @media(min-width:760px){.installing #attr{bottom:6px}}
