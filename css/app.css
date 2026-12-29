@@ -21,6 +21,8 @@
 /* 詳細は縦スクロール */
 #body{touch-action:pan-y;-webkit-overflow-scrolling:touch}
 /* iPhoneのホーム画面から開いたとき */
-.iosapp{--sat:env(safe-area-inset-top,0px);--sab:calc(env(safe-area-inset-bottom,0px) + 1.5rem);background:var(--c1)}
-.iosapp.gap{--sab:1.5rem}.iosapp body{background:var(--c1)}
-.iosapp #demobar{top:auto;bottom:0;height:var(--sab);align-items:flex-start;padding:.1875rem 0 0}
+.iosapp{--sat:env(safe-area-inset-top,0px);background:var(--c1)}.iosapp body{background:var(--c1)}
+.iosapp.gap,.iosapp.gap body{height:var(--scr)}.iosapp.gap #app{bottom:auto;height:var(--scr)}
+.iosapp #tabs{padding-top:calc(1.5rem + 6px)}.iosapp #body{padding-bottom:calc(var(--sab) + 7.7rem)}
+.iosapp #demobar{position:absolute;top:auto;bottom:calc(var(--nav) - 1.5rem);height:1.5rem}
+.iosapp.settings #demobar{bottom:0;height:calc(var(--sab) + 1.5rem);align-items:flex-start;padding-top:.1875rem}

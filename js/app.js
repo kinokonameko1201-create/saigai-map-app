@@ -152,15 +152,15 @@
   /* ---------- シート ---------- */
   const fitH = (h, max) => { if (!S.sel) return h; const p = parseFloat(getComputedStyle(body).paddingBottom); return Math.min(max, head.offsetTop + head.offsetHeight + body.firstElementChild.offsetHeight + p + 14); };
   function detents() {
-    const H = innerHeight, rem = parseFloat(getComputedStyle(root).fontSize), nav = $('#tabs').offsetHeight, top = $('#bar').getBoundingClientRect().bottom;
+    const H = $('#app').offsetHeight, rem = parseFloat(getComputedStyle(root).fontSize), nav = $('#tabs').offsetHeight, top = $('#bar').getBoundingClientRect().bottom;
     if (SKIN === 'apple') return [nav + 5.6 * rem + 46, fitH(H * .47, H - top - 10), H - top - 10];
-    if (SKIN === 'google') return [nav + 8.9 * rem + 26, fitH(H * .52, H - Math.max(72, top + 8)), H - Math.max(72, top + 8)];
+    if (SKIN === 'google') return [nav + 8.9 * rem + 26, fitH(H * .52, H - Math.max(72, top + 8)), H - Math.max(72, top + 8), nav + 28];   // 3 = つまみだけ（地図を大きく）
     return [H * .27, fitH(H * .45, H - top - 48), H - top - 48];
   }
   let sh = 0;
   function setH(h, anim) { sh = h; sheet.classList.toggle('anim', !!anim); root.classList.toggle('shanim', !!anim); root.style.setProperty('--sh', h + 'px'); }
   function snap(i, anim = true) {
-    S.d = i; const d = detents(); sheet.dataset.d = i; root.dataset.d = i; setH(d[i], anim);
+    S.d = i; root.style.setProperty('--nav', $('#tabs').offsetHeight + 'px'); const d = detents(); sheet.dataset.d = i; root.dataset.d = i; setH(d[i], anim);
   }
   const pad = () => ({ top: Math.max(...[...document.querySelectorAll('#bar,#top .filters,#top .notice,#top .legend:not(.v)')].map(e => e.getBoundingClientRect().bottom)) + (S.tab === 'hazard' && !S.sel ? { s: 84, m: 90, l: 118 }[S.size] : 24), ...(innerWidth >= 760 ? { bottom: 40, left: 450, right: 60 } : { bottom: Math.min(sh, innerHeight * .68) + (S.sel ? 20 : S.tab === 'shelter' ? 56 : 24), left: 30, right: 30 }) });
 
@@ -184,7 +184,7 @@
     if (g.ax === 'scroll') { if (!g.touch) body.scrollTop = g.top - dy; return; }
     if (g.ax === 'x' && g.hscroll) { if (!g.touch) g.hscroll.scrollLeft = g.sl - dx; return; }
     if (e.cancelable) e.preventDefault();
-    if (g.ax === 'y' && g.s) { const d = detents(); setH(Math.max(d[0] - 20, Math.min(d[2] + 10, g.h - dy))); const n = performance.now(); if (n - g.vt > 16) { g.v = (p.clientY - g.vy) / (n - g.vt); g.vt = n; g.vy = p.clientY; } }
+    if (g.ax === 'y' && g.s) { const d = detents(); setH(Math.max(d[3], Math.min(d[2] + 10, g.h - dy))); const n = performance.now(); if (n - g.vt > 16) { g.v = (p.clientY - g.vy) / (n - g.vt); g.vt = n; g.vy = p.clientY; } }
     else if (g.ax === 'x') {
       if (g.s) { const c = body.firstElementChild; c.style.transition = 'none'; c.style.transform = `translateX(${dx * .8}px)`; c.style.opacity = 1 - Math.min(.6, Math.abs(dx) / 320); }
       else if (g.m && dx < 0) { g.m.style.transition = 'none'; g.m.style.transform = `translateX(${dx}px)`; }
@@ -194,7 +194,7 @@
   }
   function up() {
     if (!g) return; const q = g; g = null;
-    if (q.ax === 'y' && q.s) { const d = detents(), aim = sh - q.v * 180; let b = 0; d.forEach((v, i) => { if (Math.abs(v - aim) < Math.abs(d[b] - aim)) b = i; }); snap(b); }
+    if (q.ax === 'y' && q.s) { const d = detents(), aim = sh - q.v * 180; let b = 0; d.forEach((v, i) => { if (Math.abs(v - aim) < Math.abs(d[b] - aim)) b = i; }); if (b === 3 && S.d && S.d < 3 && sh > (d[0] + d[3]) / 2) b = 0; snap(b); }
     if (q.ax === 'x' && !q.hscroll) {
       if (q.s) { const c = body.firstElementChild; c.style.transition = ''; if (Math.abs(q.dx) > 60) swipe(q.dx < 0 ? 1 : -1); else { c.style.transform = ''; c.style.opacity = ''; } }
       if (q.m) { q.m.style.transition = q.m.style.transform = ''; if (q.dx < -50) menu(false); }
@@ -220,7 +220,7 @@
       tab: () => { menu(false); v === 'settings' ? settings(true) : tab(v); },
       filter: () => { S.filter = v; S.sel = null; drawTools(); drawSheet(); drawMap(); },
       open: () => open(b.dataset.k, b.dataset.id), close: () => close(),
-      grab: () => snap((S.d + 1) % 3), fit: () => fit(), me: () => map && map.easeTo({ center: [D.me.lon, D.me.lat], zoom: 14.5, offset: off() }),
+      grab: () => snap(S.d === 3 ? 0 : (S.d + 1) % 3), fit: () => fit(), me: () => map && map.easeTo({ center: [D.me.lon, D.me.lat], zoom: 14.5, offset: off() }),
       size: () => { S.size = v; applyPrefs(); drawSettings(); snap(S.d, false); $(`#settings [data-v="${v}"]`).focus(); },
       dark: () => { S.dark = !S.dark; applyPrefs(); drawSettings(); restyle(); $('#settings [data-act=dark]').focus(); },
       closeSettings: () => settings(false), install: () => { settings(false); appInstall.add(); }, reload: () => location.reload()
@@ -229,12 +229,12 @@
   document.addEventListener('keydown', e => { if (e.key !== 'Escape') return; if (root.classList.contains('menu')) menu(false); else if (root.classList.contains('settings')) settings(false); else if (S.sel) close(); });
   function menu(on) { root.classList.toggle('menu', on); $('#menu').inert = !on; if (on) $('#menu button').focus({ preventScroll: true }); }
   function settings(on) { root.classList.toggle('settings', on); $('#settings').inert = !on; if (on) drawSettings(); else $('#menuBtn').focus({ preventScroll: true }); }
-  function tab(t, dir) { S.tab = t; S.filter = 'all'; S.sel = null; root.dataset.tab = t; drawTabs(); drawTools(); drawSheet(dir); snap(0); drawMap(); fit(); }
+  function tab(t, dir) { const min = S.d === 3 && S.tab !== t; S.tab = t; S.filter = 'all'; S.sel = null; root.dataset.tab = t; drawTabs(); drawTools(); drawSheet(dir); snap(min ? 3 : 0); drawMap(); fit(); }
   function open(k, id, dir) {
     if (k === 'port') { const r = D.routes.filter(x => x.a === id || x.b === id); if (r.length === 1) { k = 'route'; id = r[0].id; } }
-    S.sel = { k, id }; drawSheet(dir); snap(k === 'shelter' ? 2 : 1); drawMap(); focus();
+    if (!S.sel) S.min = S.d === 3; S.sel = { k, id }; drawSheet(dir); snap(k === 'shelter' ? 2 : 1); drawMap(); focus();
   }
-  function close() { S.sel = null; drawSheet(); snap(0); drawMap(); fit(); }
+  function close() { S.sel = null; drawSheet(); snap(S.min ? 3 : 0); S.min = false; drawMap(); fit(); }
 
   /* ---------- 地図 ---------- */
   D.routes.forEach(r => { const c = G.ferries[r.id], p = port(r.a), d = q => Math.hypot(q[0] - p.lon, q[1] - p.lat); if (d(c[0]) > d(c[c.length - 1])) c.reverse(); });

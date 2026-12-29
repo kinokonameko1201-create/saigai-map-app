@@ -20,7 +20,7 @@
 .rt b{font-weight:500;font-size:1.0625rem}.ric{width:2.75rem;height:2.75rem;border-radius:14px;background:var(--pc);color:var(--opc)}.ric.red{background:var(--redc);color:var(--oredc)}.ric.org{background:var(--org);color:#1c1000}.ric.yel{background:var(--yel);color:#1c1700}.ric.grn{background:var(--grn);color:#121c00}.ric.off{background:var(--c3);color:var(--fg2)}
 .tag{font-weight:500}.tag.red{background:var(--redc);color:var(--oredc);padding:5px 10px 5px 8px;border-radius:8px}
 /* 最小時は横スワイプのカード */
-[data-d="0"] #sheet:not(.detail) .list{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}[data-d="0"] #sheet:not(.detail) .row{flex:0 0 min(20rem,82vw);border-radius:20px;scroll-snap-align:start}
+:is([data-d="0"],[data-d="3"]) #sheet:not(.detail) .list{display:flex;overflow-x:auto;margin:0 -16px;padding:0 16px;scroll-snap-type:x proximity;scroll-padding:16px;scrollbar-width:none}:is([data-d="0"],[data-d="3"]) #sheet:not(.detail) .row{flex:0 0 min(20rem,82vw);border-radius:20px;scroll-snap-align:start}
 .dh{padding:0 12px 12px 8px}.dh h2{font-size:1.375rem;font-weight:500;line-height:1.25}.back{border-radius:50%;width:48px;height:48px}.dh h2>.i{color:var(--accent)}
 .num{border-radius:12px;font-weight:500}.page{display:grid;gap:12px}.page h3{font-size:1rem;font-weight:500;padding:6px 8px 0}.ml .ng{border-radius:5px}.ml{font-weight:500}
 .state{border-radius:28px;padding:20px 24px}.state b{font-weight:500;font-size:1.875rem}.state.red,[data-theme=dark] .state.red{background:var(--redc);color:var(--oredc)}

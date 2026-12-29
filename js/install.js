@@ -3,10 +3,10 @@
   const root = document.documentElement, app = document.querySelector('#app');
   const standalone = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  // iPhoneのホーム画面から開いたとき：上はOSのぼかしが重なるので「デモ」の帯を下に置く。画面の下が余る場合はタブと同じ色でつなぐ
+  // iPhoneのホーム画面から開いたとき：上はOSのぼかしが重なるので「デモ」の帯をボタンの上に置く。画面の下が余る場合は端まで広げる
   if (ios && standalone()) {
-    root.classList.add('iosapp');
-    const gap = () => root.classList.toggle('gap', innerHeight > innerWidth && screen.height - innerHeight > 20);
+    root.classList.add('iosapp'); app.append(document.querySelector('#demobar'));
+    const gap = () => { const d = screen.height - innerHeight; root.classList.toggle('gap', innerHeight > innerWidth && d > 20 && d < 100); root.style.setProperty('--scr', screen.height + 'px'); };
     gap(); addEventListener('resize', gap); dispatchEvent(new Event('resize'));
   }
   let ev = null;
