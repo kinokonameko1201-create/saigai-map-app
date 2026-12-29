@@ -18,3 +18,9 @@
 /* 追加の帯：著作権表示と詳細画面に重ねない */
 .installing #attr{bottom:calc(var(--sh) + 76px)}.detail-on #install,[data-d="2"] #install{display:none}
 @media(min-width:760px){.installing #attr{bottom:6px}}
+/* 詳細は縦スクロール */
+#body{touch-action:pan-y;-webkit-overflow-scrolling:touch}
+/* iPhoneのホーム画面から開いたとき */
+.iosapp{--sat:env(safe-area-inset-top,0px);--sab:calc(env(safe-area-inset-bottom,0px) + 1.5rem);background:var(--c1)}
+.iosapp.gap{--sab:1.5rem}.iosapp body{background:var(--c1)}
+.iosapp #demobar{top:auto;bottom:0;height:var(--sab);align-items:flex-start;padding:.1875rem 0 0}

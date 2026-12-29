@@ -3,6 +3,12 @@
   const root = document.documentElement, app = document.querySelector('#app');
   const standalone = () => matchMedia('(display-mode:standalone)').matches || navigator.standalone;
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  // iPhoneのホーム画面から開いたとき：上はOSのぼかしが重なるので「デモ」の帯を下に置く。画面の下が余る場合はタブと同じ色でつなぐ
+  if (ios && standalone()) {
+    root.classList.add('iosapp');
+    const gap = () => root.classList.toggle('gap', innerHeight > innerWidth && screen.height - innerHeight > 20);
+    gap(); addEventListener('resize', gap); dispatchEvent(new Event('resize'));
+  }
   let ev = null;
   const bar = document.createElement('div'); bar.id = 'install'; bar.hidden = true; app.append(bar);
   const show = v => { bar.hidden = !v; root.classList.toggle('installing', v); };

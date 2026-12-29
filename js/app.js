@@ -180,7 +180,7 @@
   function move(e) {
     if (!g) return; const p = pt(e), dx = p.clientX - g.x, dy = p.clientY - g.y;
     if (!g.ax) { if (Math.hypot(dx, dy) < 7) return; g.ax = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y'; moved = true;
-      if (g.s && g.ax === 'y' && g.inBody) { const full = S.d === 2; if (SKIN === 'microsoft' || (full && !(g.top <= 0 && dy > 0)) || (g.top > 0)) g.ax = 'scroll'; } }
+      if (g.s && g.ax === 'y' && g.inBody) { const full = sh >= detents()[2] - 4; if (SKIN === 'microsoft' || (full && !(g.top <= 0 && dy > 0)) || (g.top > 0)) g.ax = 'scroll'; } }
     if (g.ax === 'scroll') { if (!g.touch) body.scrollTop = g.top - dy; return; }
     if (g.ax === 'x' && g.hscroll) { if (!g.touch) g.hscroll.scrollLeft = g.sl - dx; return; }
     if (e.cancelable) e.preventDefault();
@@ -305,7 +305,7 @@
     if (small) { small.remove(); small = null; }
     let st; try { st = await mapStyle(SKIN, S.dark); } catch (e) { return; }
     const box = $('#mini'); if (!box || !S.sel || S.sel.id !== s.id) return;
-    const m = small = new maplibregl.Map({ container: box, center: [s.lon, s.lat], zoom: 14.2, ...opts(st) }); m.touchZoomRotate.disableRotation();
+    const m = small = new maplibregl.Map({ container: box, center: [s.lon, s.lat], zoom: 14.2, ...opts(st) }); m.touchZoomRotate.disableRotation(); if (matchMedia('(pointer:coarse)').matches) m.dragPan.disable();   // 1本指は画面のスクロール、2本指で拡大
     m.on('load', () => { layers(m, true); setSafe(m, s); near([s.lon, s.lat], 1800).forEach(p => mk(m, minis, p[0], p[1], 'ng', icon('x'), '危険')); mk(m, minis, D.me.lon, D.me.lat, 'here', '<i></i>', '現在地'); mk(m, minis, s.lon, s.lat, 'sh on ' + shSt(s).c, `<span class="ci">${s.id}</span>`, s.name); m.ready = true; });
   }
   async function restyle() {
