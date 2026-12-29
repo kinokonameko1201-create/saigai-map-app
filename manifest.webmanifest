@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "災害マップ（デモ）",
+  "short_name": "災害マップ",
+  "description": "大崎上島町の災害マップのデモ。実際の災害情報ではありません。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4fbf8",
+  "theme_color": "#ba1a1a",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

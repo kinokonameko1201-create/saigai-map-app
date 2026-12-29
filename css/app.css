@@ -1,0 +1,20 @@
+/* アプリ版だけの調整 */
+:root{--sat:calc(env(safe-area-inset-top,0px) + 1.5rem)}
+#demobar{position:fixed;z-index:70;top:0;left:0;right:0;height:calc(env(safe-area-inset-top,0px) + 1.5rem);display:flex;align-items:flex-end;justify-content:center;padding-bottom:.1875rem;background:#ba1a1a;color:#fff;font-size:.8125rem;font-weight:500;line-height:1.1rem;pointer-events:none}
+#time .demo{display:none}
+.offline #clock{color:var(--red);font-weight:700}
+#install{position:absolute;z-index:35;left:16px;right:16px;bottom:calc(var(--sh) + 12px);max-width:388px;display:flex;align-items:center;gap:8px;padding:6px 4px 6px 16px;border-radius:12px;background:#2b3230;color:#ecf2ef;box-shadow:var(--e3);font-size:.9375rem}
+#install[hidden]{display:none}#install span{flex:1}#install button{min-height:44px;padding:0 12px;border-radius:999px;font-weight:500;color:#82d5c8}#install .x{min-width:44px;display:grid;place-items:center;padding:0;color:inherit}#install .i{width:1.25rem;height:1.25rem}
+.installing #ctl{bottom:calc(var(--sh) + 84px)}
+#settings .set .go{color:var(--accent);font-weight:500}
+[data-z="0"] .hz:not(.on) .ci{width:30px;height:30px}[data-z="0"] .hz:not(.on) .i{width:18px;height:18px}[data-z="0"] .hz.red:not(.on) .ci{width:36px;height:36px}
+/* PC・タブレット：左に操作欄、右に地図 */
+@media(min-width:760px){#bar{width:388px;margin-right:0}#tools{width:420px}#tabs{right:auto;width:420px}#attr{left:430px}#sheet{box-shadow:0 0 6px rgba(0,0,0,.25)}#settings{width:420px}[data-d="2"] #ctl,[data-d="2"] #attr{opacity:1;pointer-events:auto}#ctl,.installing #ctl{bottom:24px}#attr{bottom:6px}}
+/* 画面外の設定画面でスマホの画面幅が広がるのを防ぐ */
+#app{position:fixed;inset:0;height:auto}
+/* 幅の狭いスマホで人数の行を折り返す */
+.cap>:first-child{flex-wrap:wrap}.cap .of{white-space:normal}
+#body .page>*,#body>*{max-width:100%;min-width:0}
+/* 追加の帯：著作権表示と詳細画面に重ねない */
+.installing #attr{bottom:calc(var(--sh) + 76px)}.detail-on #install,[data-d="2"] #install{display:none}
+@media(min-width:760px){.installing #attr{bottom:6px}}
