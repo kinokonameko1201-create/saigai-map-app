@@ -1,6 +1,6 @@
 // アプリ本体と大崎上島町の地図を端末に保存し、電波がなくても開けるようにする。
 // 更新するときは V と index.html の ?v= を同じ番号に上げる
-const V = '4', APP = 'saigai-app-v' + V, LIB = 'saigai-app-lib-v1', MAP = 'saigai-app-map-v1', MAX = 500;
+const V = '5', APP = 'saigai-app-v' + V, LIB = 'saigai-app-lib-v1', MAP = 'saigai-app-map-v1', MAX = 500;
 const SHELL = ['./', 'manifest.webmanifest', 'css/base.css?v=' + V, 'css/google.css?v=' + V, 'css/app.css?v=' + V, 'js/geo.js?v=' + V, 'js/data.js?v=' + V, 'js/icons.js?v=' + V, 'js/camera.js?v=' + V, 'js/mapstyle.js?v=' + V, 'js/app.js?v=' + V, 'js/install.js?v=' + V, 'icons/icon-192.png'];
 const LIBS = ['https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js', 'https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css'];
 

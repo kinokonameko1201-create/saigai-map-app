@@ -23,7 +23,12 @@
 @media(pointer:coarse){html:not(.full) #body{overflow-y:hidden}}
 /* iPhoneのホーム画面から開いたとき */
 .low{--sat:env(safe-area-inset-top,0px)}.iosapp{background:var(--c1)}.iosapp body{background:var(--c1)}
-.iosapp.gap,.iosapp.gap body{height:var(--scr)}.iosapp.gap #app{bottom:auto;height:var(--scr)}
+/* 起動直後の画面はステータスバーの分だけ短い。htmlを画面の高さにすると、iOSが下端まで広げる */
+.iosapp,.iosapp body{height:min(100vh,calc(100dvh + env(safe-area-inset-top,0px)))}.iosapp #app{bottom:auto;height:var(--ih,100%)}
+/* 上端に不透明な帯を置き、OSのぼかしが地図に重ならないようにする */
+#edge{display:none}.iosapp #edge{display:block;position:fixed;z-index:11;top:0;left:0;right:0;height:calc(var(--sat) + 12px);background-color:var(--c1)}
+.iosapp #bar{margin-top:calc(var(--sat) + 20px)}
+.iosapp #tabs{padding-bottom:max(8px,calc(var(--sab) - 14px))}
 .low #tabs{padding-top:calc(1.5rem + 6px)}.low #body{padding-bottom:calc(var(--sab) + 7.7rem)}
 .low #demobar{position:absolute;top:auto;bottom:calc(var(--nav) - 1.5rem);height:1.5rem}
 .low.settings #demobar{bottom:0;height:calc(var(--sab) + 1.5rem);align-items:flex-start;padding-top:.1875rem}

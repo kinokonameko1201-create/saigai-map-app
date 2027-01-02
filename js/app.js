@@ -296,6 +296,7 @@
     mk(map, marks, D.me.lon, D.me.lat, 'here', '<i></i>', '現在地');
   }
   function mid(c, at = .5) { let L = 0; const d = c.slice(1).map((p, i) => { const l = Math.hypot(p[0] - c[i][0], p[1] - c[i][1]); L += l; return l; }); let t = L * at; for (let i = 0; i < d.length; i++) { if (t <= d[i]) { const k = t / d[i]; return [c[i][0] + (c[i + 1][0] - c[i][0]) * k, c[i][1] + (c[i + 1][1] - c[i][1]) * k]; } t -= d[i]; } return c[0]; }
+  let touched = false;   // 地図を自分で動かしたあとは、画面の高さが変わっても位置を戻さない
   function fit() { map && map.fitBounds(D.bounds[S.tab], { padding: pad(), duration: 600 }); }
   function focus() {
     if (!map || !S.sel) return; const { k, id } = S.sel, o = { padding: pad(), duration: 600 };
@@ -320,6 +321,7 @@
     map = new maplibregl.Map({ container: 'map', bounds: D.bounds.traffic, fitBoundsOptions: { padding: pad() }, ...opts(st) });
     map.touchZoomRotate.disableRotation(); map.keyboard.disableRotation();
     const z = () => { const v = map.getZoom(); root.dataset.z = v < 11.9 ? 0 : v < 13 ? 1 : 2; }; map.on('zoom', z); z();
+    map.on('movestart', e => { if (e.originalEvent) touched = true; });
     map.on('style.load', () => { if (!map.getSource('safe')) { layers(map); drawMap(); } });
     window.__map = map; window.__mini = () => small;
   }
@@ -342,5 +344,5 @@
   window.__app = { open, tab, settings, menu, close, snap, S, applyPrefs, restyle, drawSettings };
   root.dataset.tab = S.tab; applyPrefs(); drawTabs(); drawTools(); drawSheet(); tick(); drawSettings(); snap(0, false); boot(); setInterval(tick, 5000);
   addEventListener('online', tick); addEventListener('offline', tick);
-  addEventListener('resize', () => snap(S.d, false));
+  addEventListener('resize', () => { snap(S.d, false); if (!touched && !S.sel) fit(); });
 })();

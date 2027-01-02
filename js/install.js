@@ -6,11 +6,13 @@
   app.append(document.querySelector('#demobar'));
   // Safariは上端の色を枠全体に広げるので、「デモ」の帯をボタンの上に置く
   if (ios && /Version\/.*Safari/.test(navigator.userAgent) && !/CriOS|FxiOS|EdgiOS|OPT\/|Brave/.test(navigator.userAgent) && !navigator.brave) { root.classList.add('low'); dispatchEvent(new Event('resize')); }
-  // iPhoneのホーム画面から開いたとき：上はOSのぼかしが重なるので「デモ」の帯をボタンの上に置く。画面の下が余る場合は端まで広げる
+  // iPhoneのホーム画面から開いたとき：「デモ」の帯はボタンの上、画面の上端は不透明な帯。高さは実際に描ける高さに合わせる
   if (ios && standalone()) {
     root.classList.add('iosapp', 'low');
-    const gap = () => { const d = screen.height - innerHeight; root.classList.toggle('gap', innerHeight > innerWidth && d > 20 && d < 100); root.style.setProperty('--scr', screen.height + 'px'); };
-    gap(); addEventListener('resize', gap); dispatchEvent(new Event('resize'));
+    const edge = document.createElement('div'); edge.id = 'edge'; app.append(edge);
+    let h = 0; const size = () => { h = innerHeight; root.style.setProperty('--ih', h + 'px'); };
+    size(); addEventListener('resize', size, { capture: true }); dispatchEvent(new Event('resize'));
+    for (const t of [500, 1000, 2000, 4000]) setTimeout(() => { if (innerHeight !== h) dispatchEvent(new Event('resize')); }, t);
   }
   let ev = null;
   const bar = document.createElement('div'); bar.id = 'install'; bar.hidden = true; app.append(bar);
